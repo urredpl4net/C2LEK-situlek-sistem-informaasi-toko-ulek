@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C2LEK — Situlek | Sistem Informasi Toko Ulek & Cobek Batu Asli</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Bodoni Moda / Playfair Display (Tall Editorial Serif & Italic) + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,600&family=Oswald:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Konfigurasi Warna & Tipografi Khusus C2lek -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            c2: {
+              light: '#dce0e8',     // Soft Cool Mist / Light Gray
+              slate: '#8ea1ae',     // Muted Blue-Grey
+              charcoal: '#27363f',  // Deep Slate Charcoal
+              burgundy: '#6b212c',  // Primary Crimson Maroon
+              umber: '#685652',     // Warm Earthy Umber
+              beige: '#beb3ac',     // Warm Stone Beige
+            }
+          },
+          fontFamily: {
+            display: ['"Bodoni Moda"', '"Playfair Display"', 'serif'],
+            condensed: ['"Oswald"', 'sans-serif'],
+            italicSerif: ['"Playfair Display"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #dce0e8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6b212c;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #27363f;
+    }
+
+    /* Typography Editorial ala Referensi Crumb Theory */
+    .crumb-display-title {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      transform: scaleY(1.18);
+      transform-origin: center;
+    }
+
+    .crumb-serif-accent {
+      font-family: 'Bodoni Moda', 'Playfair Display', serif;
+      font-weight: 400;
+    }
+
+    /* Animasi Putar Stempel Melingkar */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spinSlow 22s linear infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 3D Flip Card & Stage Transition Styles */
+    .flip-perspective {
+      perspective: 1400px;
+    }
+
+    .flip-card-wrapper {
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1), opacity 0.5s ease, width 0.5s ease;
+      will-change: transform, opacity;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    /* Efek 3D Flip Transisi saat berpindah fokus antar kartu */
+    @keyframes cardFocusFlipIn {
+      0% {
+        transform: rotateY(-85deg) scale(0.86);
+        opacity: 0.45;
+      }
+      100% {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-focus-flip {
+      animation: cardFocusFlipIn 0.65s cubic-bezier(0.4, 0.2, 0.2, 1) forwards;
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 26px;
+      pointer-events: auto;
+    }
+
+    .flip-card-inner.is-flipped .flip-face:not(.flip-face-back) {
+      pointer-events: none;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+      pointer-events: none;
+    }
+
+    .flip-card-inner.is-flipped .flip-face-back {
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-c2-light text-c2-charcoal font-sans antialiased selection:bg-c2-burgundy selection:text-c2-light">
+
+  <!-- ==================== 1. NAVBAR (STICKY TOP BAR #6b212c) ==================== -->
+  <header id="navbar" class="sticky top-0 z-40 w-full bg-c2-burgundy/95 backdrop-blur-md border-b border-c2-light/15 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Brand Logo Kiri (Gaya CRUMB THEORY) -->
+        <a href="#home" class="flex items-baseline gap-2.5 group focus:outline-none">
+          <span class="crumb-display-title text-2xl sm:text-3xl text-c2-light tracking-wider uppercase">
+            C2LEK
+          </span>
+          <span class="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-c2-beige/90 font-light hidden sm:inline">
+            • SITULEK
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links (Pill Outlined ala Referensi) -->
+        <nav class="hidden md:flex items-center gap-3 lg:gap-4">
+          <a href="#home" class="px-5 py-1.5 rounded-full border border-c2-light/60 text-xs font-medium tracking-wide text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-all duration-200">
+            Home
+          </a>
+          <a href="#about" class="px-5 py-1.5 rounded-full border border-c2-light/60 text-xs font-medium tracking-wide text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-all duration-200">
+            About Us
+          </a>
+          <a href="#katalog" class="px-5 py-1.5 rounded-full border border-c2-light/60 text-xs font-medium tracking-wide text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-all duration-200">
+            Katalog
+          </a>
+          <a href="#lokasi" class="px-5 py-1.5 rounded-full border border-c2-light/60 text-xs font-medium tracking-wide text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-all duration-200">
+            Lokasi
+          </a>
+          <a href="#kontak" class="px-5 py-1.5 rounded-full border border-c2-light/60 text-xs font-medium tracking-wide text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-all duration-200">
+            Kontak
+          </a>
+        </nav>
+
+        <!-- Right Icons: Keranjang & Mobile Menu -->
+        <div class="flex items-center gap-3">
+          <button onclick="toggleCartDrawer(true)" aria-label="Buka Keranjang Belanja" class="relative p-2.5 rounded-full text-c2-light hover:bg-c2-light/15 transition-colors cursor-pointer">
+            <i class="fa-solid fa-cart-shopping text-lg"></i>
+            <span id="cart-badge" class="absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full bg-c2-light text-c2-burgundy text-[11px] font-bold flex items-center justify-center shadow-sm">
+              0
+            </span>
+          </button>
+
+          <a href="#kontak" aria-label="Hubungi Kami" class="hidden sm:flex p-2.5 rounded-full text-c2-light hover:bg-c2-light/15 transition-colors">
+            <i class="fa-regular fa-user text-lg"></i>
+          </a>
+
+          <!-- Hamburger Mobile -->
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Buka Menu" class="md:hidden p-2.5 rounded-full border border-c2-light/40 text-c2-light hover:bg-c2-light/15 transition-colors">
+            <i id="mobile-menu-icon" class="fa-solid fa-bars text-base"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden bg-c2-burgundy border-t border-c2-light/15 px-6 py-4 space-y-2.5">
+      <a href="#home" onclick="toggleMobileMenu()" class="block w-full text-center py-2.5 rounded-full border border-c2-light/50 text-xs font-medium text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-colors">Home</a>
+      <a href="#about" onclick="toggleMobileMenu()" class="block w-full text-center py-2.5 rounded-full border border-c2-light/50 text-xs font-medium text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-colors">About Us</a>
+      <a href="#katalog" onclick="toggleMobileMenu()" class="block w-full text-center py-2.5 rounded-full border border-c2-light/50 text-xs font-medium text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-colors">Katalog</a>
+      <a href="#lokasi" onclick="toggleMobileMenu()" class="block w-full text-center py-2.5 rounded-full border border-c2-light/50 text-xs font-medium text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-colors">Lokasi</a>
+      <a href="#kontak" onclick="toggleMobileMenu()" class="block w-full text-center py-2.5 rounded-full border border-c2-light/50 text-xs font-medium text-c2-light hover:bg-c2-light hover:text-c2-burgundy transition-colors">Kontak</a>
+    </div>
+  </header>
+
+  <!-- ==================== 2. BAGAN HOME (HERO SECTION ALA REFERENSI) ==================== -->
+  <section id="home" class="relative bg-c2-burgundy text-c2-light pt-12 sm:pt-16 pb-0 overflow-hidden">
+    <!-- Latar Belakang Foto Cobek (2.jpeg) dengan Blending Halus -->
+    <div class="absolute inset-0 opacity-20 mix-blend-luminosity pointer-events-none">
+      <img 
+        src="2.jpeg" 
+        alt="Latar Belakang Cobek Batu C2lek" 
+        onerror="this.style.display='none'"
+        class="w-full h-full object-cover object-center"
+      />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-c2-burgundy/80 via-c2-burgundy/75 to-c2-burgundy/95 pointer-events-none"></div>
+
+    <!-- Konten Utama Terpusat -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      <p class="text-[11px] sm:text-xs uppercase tracking-[0.35em] text-c2-beige mb-3 font-medium">
+        Situlek • Sistem Informasi Toko Ulek
+      </p>
+
+      <!-- Judul Besar Gaya 'CRUMB THEORY' -->
+      <h1 class="crumb-display-title text-6xl sm:text-7xl md:text-8xl lg:text-[96px] text-c2-light uppercase leading-none tracking-wider">
+        C2LEK <span class="crumb-serif-accent font-light tracking-normal">SITULEK</span>
+      </h1>
+
+      <!-- Subtitle Singkat Terpusat -->
+      <p class="mt-6 max-w-xl mx-auto text-xs sm:text-sm text-c2-light/90 leading-relaxed font-light">
+        Di C2lek, kami memadukan batu andesit Merapi pilihan, ketelitian pahat tangan, dan warisan tradisi menjadi cobek autentik — setiap ulekan menghadirkan cita rasa nusantara.
+      </p>
+
+      <!-- Tombol Explore More -->
+      <div class="mt-7 mb-10 sm:mb-14">
+        <a href="#katalog" class="inline-flex items-center gap-2.5 px-8 py-3 rounded-full bg-c2-light text-c2-burgundy hover:bg-c2-beige hover:text-c2-charcoal font-semibold text-xs sm:text-sm uppercase tracking-widest shadow-lg transition-all duration-200 hover:-translate-y-0.5">
+          <span>Explore More</span>
+          <i class="fa-solid fa-arrow-down text-xs"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Deretan 3 Visual Cobek di Bagian Bawah Hero (Menyamai 3 Croissant di Referensi) -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 pt-2">
+      <div class="grid grid-cols-3 gap-4 sm:gap-10 items-end justify-items-center translate-y-4 sm:translate-y-6">
+        <!-- Cobek Kiri -->
+        <div class="w-28 h-28 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-full overflow-hidden shadow-2xl border-4 border-c2-beige/30 bg-white flex items-center justify-center p-2 sm:p-3 transform -rotate-6 hover:rotate-0 transition-transform duration-500">
+          <img src="bulat.jpeg" alt="Cobek Bulat Batu Asli" onerror="this.src='https://placehold.co/400x400/ffffff/27363f?text=Cobek+Bulat'" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <!-- Cobek Tengah (Lebih Menonjol) -->
+        <div class="w-32 h-32 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full overflow-hidden shadow-2xl border-4 border-c2-light/50 bg-white flex items-center justify-center p-2 sm:p-4 hover:scale-105 transition-transform duration-500">
+          <img src="bunga.jpeg" alt="Cobek Ukir Bunga" onerror="this.src='https://placehold.co/400x400/ffffff/27363f?text=Cobek+Bunga'" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <!-- Cobek Kanan -->
+        <div class="w-28 h-28 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-full overflow-hidden shadow-2xl border-4 border-c2-beige/30 bg-white flex items-center justify-center p-2 sm:p-3 transform rotate-6 hover:rotate-0 transition-transform duration-500">
+          <img src="lonjong.jpeg" alt="Cobek Lonjong Oval" onerror="this.src='https://placehold.co/400x400/ffffff/27363f?text=Cobek+Lonjong'" class="w-full h-full object-contain rounded-full" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. BAGAN ABOUT US (ALA 'THE PROOF IS IN THE pastry') ==================== -->
+  <section id="about" class="py-20 sm:py-28 bg-[#f7f5f2] relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        
+        <!-- Kolom Kiri: Foto Cobek dengan Overlays Ilustrasi Line-Art Putih/Burgundy (Ciri Khas Referensi) -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-c2-charcoal">
+            <img 
+              src="3.jpeg" 
+              alt="Proses Mengulek Bumbu dengan Cobek C2lek" 
+              onerror="this.src='https://placehold.co/800x600/27363f/dce0e8?text=Cobek+Batu+C2lek'"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-c2-charcoal/10"></div>
+          </div>
+
+          <!-- Sketsa Line-Art SVG di Kiri Atas (Ulekan Batu) -->
+          <svg class="w-24 h-24 sm:w-28 sm:h-28 absolute -top-6 -left-4 sm:-left-6 drop-shadow-md pointer-events-none" viewBox="0 0 120 120" fill="none">
+            <path d="M22 76C14 68 18 52 34 44L78 24C92 18 104 26 102 38C100 50 86 60 70 68L38 82C30 85 26 80 22 76Z" fill="#ffffff" stroke="#6b212c" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M32 52C48 46 66 38 84 30M28 64C46 56 64 48 88 38" stroke="#6b212c" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 4"/>
+          </svg>
+
+          <!-- Sketsa Line-Art SVG di Tengah Bawah (Cobek Batu) -->
+          <svg class="w-36 h-28 sm:w-44 sm:h-32 absolute -bottom-6 left-6 sm:left-10 drop-shadow-md pointer-events-none" viewBox="0 0 180 120" fill="none">
+            <ellipse cx="90" cy="45" rx="74" ry="26" fill="#ffffff" stroke="#6b212c" stroke-width="2.5"/>
+            <ellipse cx="90" cy="45" rx="56" ry="17" fill="#f7f5f2" stroke="#6b212c" stroke-width="2"/>
+            <path d="M16 45C18 82 48 102 90 102C132 102 162 82 164 45" fill="#ffffff" stroke="#6b212c" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M36 74C54 84 126 84 144 74" stroke="#6b212c" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5"/>
+          </svg>
+
+          <!-- Sketsa Line-Art SVG di Kanan Bawah (Bawang & Cabai) -->
+          <svg class="w-24 h-24 sm:w-28 sm:h-28 absolute -bottom-5 -right-3 sm:-right-5 drop-shadow-md pointer-events-none" viewBox="0 0 120 120" fill="none">
+            <path d="M60 22C60 22 42 42 42 66C42 82 50 92 60 92C70 92 78 82 78 66C78 42 60 22 60 22Z" fill="#ffffff" stroke="#6b212c" stroke-width="2.5"/>
+            <path d="M60 22V92M51 38C47 52 47 72 52 88M69 38C73 52 73 72 68 88" stroke="#6b212c" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Kolom Kanan: Judul Two-Tone & Narasi About Us -->
+        <div class="lg:col-span-6 lg:pl-4">
+          <span class="text-xs font-bold uppercase tracking-[0.25em] text-c2-slate block mb-2">
+            About Us • Tentang Situlek
+          </span>
+          <h2 class="text-c2-burgundy leading-tight">
+            <span class="crumb-display-title block text-4xl sm:text-5xl uppercase tracking-wide">
+              KEASLIAN BATU
+            </span>
+            <span class="crumb-display-title text-4xl sm:text-5xl uppercase tracking-wide">
+              DI SETIAP <span class="crumb-serif-accent italic font-normal text-5xl sm:text-6xl lowercase text-c2-umber">ulekan</span>
+            </span>
+          </h2>
+
+          <div class="mt-6 space-y-4 text-xs sm:text-sm text-c2-umber leading-relaxed">
+            <p>
+              <strong>C2lek (Situlek — Sistem Informasi Toko Ulek)</strong> hadir untuk melestarikan tradisi dapur nusantara melalui kerajinan cobek dan ulekan batu andesit asli lereng Merapi. Setiap cobek dipahat secara manual oleh pengrajin berpengalaman tanpa campuran semen maupun pewarna kimia.
+            </p>
+            <p>
+              Pori-pori batu alami kami mampu melumatkan rempah, cabai, dan bawang secara sempurna sehingga mengeluarkan aroma minyak atsiri bahan makanan yang jauh lebih nikmat dibanding blender modern.
+            </p>
+          </div>
+
+          <div class="mt-8 grid grid-cols-3 gap-4 pt-6 border-t border-c2-beige/60">
+
+            <div>
+              <span class="crumb-display-title text-2xl sm:text-3xl text-c2-burgundy block">100%</span>
+              <span class="text-[11px] text-c2-umber font-medium">Batu Andesit Asli</span>
+            </div>
+            <div>
+              <span class="crumb-display-title text-2xl sm:text-3xl text-c2-burgundy block">PAHAT</span>
+              <span class="text-[11px] text-c2-umber font-medium">Kriya Tangan Lokal</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. BAGAN KATALOG BARANG (INTERACTIVE 5-CARD CAROUSEL ALA REFERENSI) ==================== -->
+  <section id="katalog" class="py-20 sm:py-24 bg-[#f5f2ef] relative overflow-hidden select-none">
+    <!-- Ornamen Bayangan Daun Halus di Kiri & Kanan Latar -->
+    <div class="absolute -top-10 -left-16 w-72 h-72 rounded-full bg-c2-beige/30 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-10 -right-16 w-80 h-80 rounded-full bg-c2-slate/20 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <!-- Header Section Terpusat Ala Referensi ('OUR COLLECTION' / 'Featured Products') -->
+      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+        <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-c2-umber block mb-2">
+          OUR COLLECTION • 3D INTERACTIVE
+        </span>
+        <h2 class="font-display text-4xl sm:text-5xl md:text-[52px] font-bold text-c2-charcoal tracking-tight leading-tight">
+          Featured Products
+        </h2>
+        <p class="mt-2.5 text-xs sm:text-sm text-c2-umber font-normal">
+          Klik kartu atau tombol <span class="font-semibold text-c2-burgundy">Detail Batu ↻</span> untuk membalik kartu dan melihat spesifikasi asli cobek
+        </p>
+      </div>
+
+      <!-- Area Carousel 5 Kartu Horizontal + Tombol Navigasi Panah -->
+      <div class="relative flex items-center justify-center">
+        
+        <!-- Tombol Navigasi Panah Kiri Melingkar -->
+        <button 
+          onclick="flipNavigateCatalog(-1)" 
+          aria-label="Produk Sebelumnya"
+          class="absolute left-0 sm:left-2 lg:left-4 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-c2-charcoal hover:bg-c2-burgundy hover:text-c2-light shadow-lg border border-c2-beige/50 flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
+        >
+          <i class="fa-solid fa-chevron-left text-xs sm:text-sm"></i>
+        </button>
+
+        <!-- Track 5 Kartu Bertingkat dengan 3D Flip Animation -->
+        <div 
+          id="carousel-stage" 
+          class="w-full py-6 px-2 sm:px-12 flex items-center justify-center gap-3 sm:gap-5 lg:gap-6 overflow-visible touch-pan-y"
+        >
+          <!-- 5 Kartu Flip 3D Di-render Secara Dinamis via JavaScript -->
+        </div>
+
+        <!-- Tombol Navigasi Panah Kanan Melingkar -->
+        <button 
+          onclick="flipNavigateCatalog(1)" 
+          aria-label="Produk Berikutnya"
+          class="absolute right-0 sm:right-2 lg:right-4 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-c2-charcoal hover:bg-c2-burgundy hover:text-c2-light shadow-lg border border-c2-beige/50 flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
+        >
+          <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Indikator Pagination Dots di Bawah Carousel -->
+      <div id="carousel-dots" class="mt-8 flex items-center justify-center gap-2.5">
+        <!-- Dots di-render melalui JavaScript -->
+      </div>
+
+      <!-- Tombol Explore Product -->
+      <div class="mt-10 text-center">
+        <button onclick="openFullCatalogModal()" class="inline-flex items-center gap-2.5 px-8 py-3 rounded-full border border-c2-burgundy/70 text-c2-burgundy hover:bg-c2-burgundy hover:text-c2-light font-semibold text-xs uppercase tracking-widest transition-all duration-200 cursor-pointer shadow-xs">
+          <span>Explore Product</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 5. BAGAN VISUAL HIGHLIGHT (ALA 'THE magic BEHIND THE CRUMBS') ==================== -->
+  <section class="py-16 sm:py-20 bg-c2-burgundy text-c2-light">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12">
+      
+      <!-- Judul Terpusat dengan Kata Italic di Tengah -->
+      <h2 class="text-center text-3xl sm:text-4xl md:text-5xl mb-12">
+        <span class="crumb-display-title uppercase tracking-wider">SENI</span>
+        <span class="crumb-serif-accent italic font-normal text-4xl sm:text-5xl md:text-6xl mx-2 text-c2-beige">pahat</span>
+        <span class="crumb-display-title uppercase tracking-wider">DI BALIK C2LEK</span>
+      </h2>
+
+      <!-- 2 Kartu Foto Besar Bersebelahan (Menyamai 2 Foto Mentega & Croissant di Referensi) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <div class="rounded-3xl overflow-hidden shadow-xl aspect-[10/10] bg-c2-charcoal border border-c2-light/15 group">
+          <img 
+            src="WhatsApp Image 2026-12-03 at 08.47.10.jpeg" 
+            alt="Cobek dan Ulekan Batu Alam dengan Rempah Nusantara" 
+            onerror="this.src='https://placehold.co/800x500/27363f/dce0e8?text=Kriya+Cobek+C2lek'"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        </div>
+         <div class="rounded-3xl overflow-hidden shadow-xl aspect-[10/10] bg-c2-charcoal border border-c2-light/15 group">
+          <img 
+            src="WhatsApp Image 2026-12-03 at 08.47.11.jpeg" 
+            alt="Tekstur Alami Cobek Batu C2lek" 
+            onerror="this.src='https://placehold.co/800x500/27363f/dce0e8?text=Tekstur+Batu+Andesit'"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 6. BAGAN MAP LOKASI TOKO (ALA BOTTOM EDITORIAL SPLIT) ==================== -->
+  <section id="lokasi" class="bg-[#f7f5f2] border-b border-c2-beige/50 overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        
+        <!-- Kiri: Informasi Lokasi Toko & Stempel Melingkar -->
+        <div class="lg:col-span-6 px-6 sm:px-12 lg:px-16 py-16 sm:py-20 flex flex-col justify-between relative">
+          <div class="max-w-md">
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-c2-slate block mb-2">
+              Lokasi Workshop & Galeri
+            </span>
+            <h2 class="crumb-display-title text-4xl sm:text-5xl text-c2-burgundy uppercase leading-tight">
+              KUNJUNGI TOKO C2LEK?
+            </h2>
+            <p class="mt-5 text-sm text-c2-umber leading-relaxed">
+              Pilih langsung tekstur batu andesit favorit Anda di workshop kami. Tersedia pembelian eceran rumah tangga maupun partai besar untuk rumah makan dan katering.
+            </p>
+
+            <div class="mt-6 space-y-3 text-sm text-c2-charcoal">
+              <div class="flex items-start gap-3">
+                <i class="fa-solid fa-location-dot text-c2-burgundy mt-1"></i>
+                <div>
+                  <span class="block">Workshop & Galeri C2lek Situlek</span>
+                  <a href="https://maps.app.goo.gl/nBb7JTLCVWLusXvFA?g_st=aw" target="_blank" rel="noopener noreferrer" class="text-xs text-c2-burgundy underline hover:text-c2-charcoal break-all">
+                    https://maps.app.goo.gl/nBb7JTLCVWLusXvFA?g_st=aw
+                  </a>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <i class="fa-regular fa-clock text-c2-burgundy"></i>
+                <span>Senin – Minggu: 09.00 – 21.00 WIB</span>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <a href="https://maps.app.goo.gl/nBb7JTLCVWLusXvFA?g_st=aw" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-c2-burgundy text-c2-burgundy hover:bg-c2-burgundy hover:text-c2-light text-xs font-semibold uppercase tracking-wider transition-colors">
+                <i class="fa-solid fa-diamond-turn-right"></i>
+                <span>Buka di Google Maps</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Stempel Melingkar Berputar (Menyamai 'JOIN THE CRUMB CREW' di Referensi) -->
+          <div class="mt-10 lg:mt-0 lg:absolute lg:bottom-10 lg:right-8 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-c2-burgundy text-c2-light flex items-center justify-center shadow-xl">
+            <svg class="w-full h-full p-1.5 animate-spin-slow" viewBox="0 0 120 120">
+              <defs>
+                <path id="circlePath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+              </defs>
+              <text fill="#dce0e8" font-size="9.5" font-weight="600" letter-spacing="2.4">
+                <textPath href="#circlePath" startOffset="0%">
+                  • C2LEK SITULEK • TOKO ULEK ASLI
+                </textPath>
+              </text>
+            </svg>
+            <i class="fa-solid fa-mortar-pestle text-2xl text-c2-light absolute"></i>
+          </div>
+        </div>
+
+        <!-- Kanan: Panel Peta Lokasi Toko dengan Latar Warm Stone (#beb3ac) -->
+        <div class="lg:col-span-6 bg-c2-beige/60 p-6 sm:p-10 lg:p-12 flex items-center justify-center">
+          <div class="w-full h-[360px] sm:h-[420px] rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-c2-slate/30">
+            <iframe 
+              title="Peta Lokasi Toko C2lek Situlek"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31632.89421882419!2d110.3054192!3d-7.6305194!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a8a3d3f3c3c3d%3A0x4027a76e352e580!2sSalam%2C%20Magelang%20Regency%2C%20Central%20Java!5e0!3m2!1sen!2sid!4v1710000000000!5m2!1sen!2sid" 
+              class="w-full h-full border-0" 
+              allowfullscreen="" 
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. BAGAN TERAKHIR: KONTAK, ALAMAT, & NOMOR TUJUAN ==================== -->
+  <footer id="kontak" class="bg-c2-charcoal text-c2-light pt-16 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-c2-slate/25">
+        
+        <!-- Kolom 1: Brand & Ringkasan -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-baseline gap-2.5">
+            <span class="crumb-display-title text-3xl text-c2-light tracking-wider uppercase">C2LEK</span>
+            <span class="text-xs uppercase tracking-[0.22em] text-c2-beige">• SITULEK</span>
+          </div>
+          <p class="text-xs sm:text-sm text-c2-beige/90 leading-relaxed">
+            <strong>Sistem Informasi Toko Ulek</strong> — Penyedia cobek dan ulekan batu andesit asli dengan standar kualitas pengrajin terbaik untuk dapur keluarga hingga kuliner profesional.
+          </p>
+          <div class="pt-2 flex items-center gap-3">
+            <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp C2lek" class="w-10 h-10 rounded-full border border-c2-slate/40 flex items-center justify-center text-c2-light hover:bg-c2-burgundy hover:border-c2-burgundy transition-colors">
+              <i class="fa-brands fa-whatsapp"></i>
+            </a>
+            <a href="#kontak" aria-label="Instagram C2lek" class="w-10 h-10 rounded-full border border-c2-slate/40 flex items-center justify-center text-c2-light hover:bg-c2-burgundy hover:border-c2-burgundy transition-colors">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="mailto:halo@c2lek.id" aria-label="Email C2lek" class="w-10 h-10 rounded-full border border-c2-slate/40 flex items-center justify-center text-c2-light hover:bg-c2-burgundy hover:border-c2-burgundy transition-colors">
+              <i class="fa-regular fa-envelope"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kolom 2: Kontak, Alamat, & Nomor Tujuan (Eksplisit & Jelas) -->
+        <div class="lg:col-span-4 space-y-5">
+          <h3 class="crumb-display-title text-xl text-c2-beige uppercase tracking-wider">
+            Kontak & Alamat Tujuan
+          </h3>
+
+          <div class="space-y-4 text-xs sm:text-sm">
+            <!-- Alamat -->
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-full bg-c2-burgundy/90 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-map-location-dot text-xs text-c2-light"></i>
+              </div>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-c2-slate block">Alamat Toko (Salam, Magelang, Jawa Tengah)</span>
+                <a href="https://maps.app.goo.gl/nBb7JTLCVWLusXvFA?g_st=aw" target="_blank" rel="noopener noreferrer" class="text-c2-light/95 hover:text-c2-beige underline mt-0.5 block leading-relaxed break-all">
+                  https://maps.app.goo.gl/nBb7JTLCVWLusXvFA?g_st=aw
+                </a>
+                <span class="text-xs text-c2-slate mt-1 block">Buka: Senin – Minggu, 09.00 – 21.00 WIB</span>
+              </div>
+            </div>
+
+            <!-- Nomor Tujuan -->
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-full bg-c2-burgundy/90 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-phone-volume text-xs text-c2-light"></i>
+              </div>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-c2-slate block">Nomor Tujuan Admin (Telp / WhatsApp)</span>
+                <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="text-c2-light font-semibold hover:text-c2-beige transition-colors mt-0.5 block">
+                  +62 812-3456-7890 (Admin Situlek)
+                </a>
+              </div>
+            </div>
+
+            <!-- Kontak Email -->
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-full bg-c2-burgundy/90 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-envelope text-xs text-c2-light"></i>
+              </div>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-c2-slate block">Kontak Email</span>
+                <a href="mailto:halo@c2lek.id" class="text-c2-light/95 hover:text-c2-beige transition-colors mt-0.5 block">
+                  C2lek.Official@gmail.com
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom 3: Kirim Pesan Langsung ke Nomor Tujuan -->
+        <div class="lg:col-span-4 bg-c2-light/5 p-6 rounded-3xl border border-c2-slate/25">
+          <h3 class="crumb-display-title text-lg text-c2-beige uppercase tracking-wider mb-1">
+            Hubungi Kami Langsung
+          </h3>
+          <p class="text-xs text-c2-slate mb-4">Kirim pertanyaan atau pesanan custom langsung ke WhatsApp tujuan kami.</p>
+          
+          <form onsubmit="handleContactSubmit(event)" class="space-y-3">
+            <input type="text" id="contact-name" required placeholder="Nama Anda" class="w-full px-4 py-2.5 rounded-full bg-c2-charcoal border border-c2-slate/40 text-xs text-c2-light placeholder-c2-slate focus:outline-none focus:border-c2-beige" />
+            <input type="tel" id="contact-phone" required placeholder="Nomor HP / WhatsApp Anda" class="w-full px-4 py-2.5 rounded-full bg-c2-charcoal border border-c2-slate/40 text-xs text-c2-light placeholder-c2-slate focus:outline-none focus:border-c2-beige" />
+            <textarea id="contact-message" rows="2" required placeholder="Tulis pesan atau ukuran cobek yang dicari..." class="w-full px-4 py-2.5 rounded-2xl bg-c2-charcoal border border-c2-slate/40 text-xs text-c2-light placeholder-c2-slate focus:outline-none focus:border-c2-beige resize-none"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-full bg-c2-burgundy hover:bg-[#822836] text-c2-light font-semibold text-xs uppercase tracking-wider transition-colors shadow-md cursor-pointer">
+              Kirim Pesan ke Nomor Tujuan
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Footer Bottom -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-c2-slate">
+        <p>&copy; 2026 <strong class="text-c2-beige">C2LEK (Situlek — Sistem Informasi Toko Ulek)</strong>. Seluruh Hak Cipta Dilindungi.</p>
+        <div class="flex items-center gap-5">
+          <a href="#home" class="hover:text-c2-light transition-colors">Home</a>
+          <a href="#about" class="hover:text-c2-light transition-colors">About Us</a>
+          <a href="#katalog" class="hover:text-c2-light transition-colors">Katalog</a>
+          <a href="#lokasi" class="hover:text-c2-light transition-colors">Lokasi</a>
+          <a href="#kontak" class="hover:text-c2-light transition-colors">Kontak</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL EXPLORE PRODUCT (KATALOG LENGKAP) ==================== -->
+  <div id="full-catalog-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-c2-charcoal/80 backdrop-blur-sm">
+    <div class="bg-[#f7f5f2] w-full max-w-5xl max-h-[90vh] rounded-3xl shadow-2xl border border-c2-slate/40 flex flex-col overflow-hidden animate-pop">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-5 bg-c2-burgundy text-c2-light flex items-center justify-between">
+        <div>
+          <h3 class="crumb-display-title text-2xl uppercase tracking-wider">Katalog Lengkap C2lek</h3>
+          <p class="text-xs text-c2-beige mt-0.5">Pilih bentuk dan ukuran cobek batu andesit asli</p>
+        </div>
+        <button onclick="closeFullCatalogModal()" class="w-9 h-9 rounded-full bg-c2-light/15 hover:bg-c2-light hover:text-c2-burgundy text-c2-light flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="px-6 py-3.5 bg-white border-b border-c2-beige/50 flex flex-wrap gap-2">
+        <button onclick="filterModalCatalog('all')" data-filter="all" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-c2-burgundy text-c2-light transition-colors cursor-pointer">Semua Bentuk</button>
+        <button onclick="filterModalCatalog('bulat')" data-filter="bulat" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold border border-c2-burgundy/40 text-c2-burgundy hover:bg-c2-burgundy/10 transition-colors cursor-pointer">Cobek Bulat</button>
+        <button onclick="filterModalCatalog('bunga')" data-filter="bunga" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold border border-c2-burgundy/40 text-c2-burgundy hover:bg-c2-burgundy/10 transition-colors cursor-pointer">Cobek Bunga</button>
+        <button onclick="filterModalCatalog('lonjong')" data-filter="lonjong" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold border border-c2-burgundy/40 text-c2-burgundy hover:bg-c2-burgundy/10 transition-colors cursor-pointer">Cobek Lonjong</button>
+      </div>
+
+      <!-- Modal Product List -->
+      <div id="modal-catalog-grid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Diisi oleh JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ORDER NOW (PEMESANAN INSTAN) ==================== -->
+  <div id="order-now-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-c2-charcoal/80 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] flex flex-col rounded-3xl shadow-2xl border border-c2-beige/60 overflow-hidden animate-pop">
+      <!-- Header Modal -->
+      <div class="px-6 py-4 bg-c2-burgundy text-c2-light flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-bag-shopping text-base text-c2-beige"></i>
+          <div>
+            <h3 class="font-display text-lg font-bold tracking-wide">Order Now — C2lek</h3>
+            <p class="text-[11px] text-c2-beige">Pemesanan Cepat & Ramah Lingkungan</p>
+          </div>
+        </div>
+        <button onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-c2-light/15 hover:bg-c2-light hover:text-c2-burgundy text-c2-light flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Detail Produk Terpilih -->
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-[#f7f5f2] border border-c2-beige/50">
+          <img id="order-modal-img" src="bulat_2.jpeg" alt="Produk" class="w-20 h-20 object-contain rounded-xl bg-white p-2 border border-c2-light shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="order-modal-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-c2-beige/40 text-c2-umber text-[10px] font-bold uppercase tracking-wider">BEST SELLER</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                <i class="fa-solid fa-leaf text-[9px]"></i>
+                <span>Ramah Lingkungan</span>
+              </span>
+            </div>
+            <h4 id="order-modal-title" class="font-display font-bold text-lg text-c2-charcoal truncate mt-1">Cobek Ukir Bunga</h4>
+            <p id="order-modal-size" class="text-xs text-c2-umber">Diameter 24 cm • 100% Batu Andesit Alam</p>
+            <p id="order-modal-price" class="font-display font-bold text-base text-c2-burgundy mt-0.5">Rp 28.000</p>
+          </div>
+        </div>
+
+        <!-- Form Pemesanan Instan -->
+        <form onsubmit="submitDirectOrder(event)" class="space-y-3.5">
+          <!-- Pilihan Varian Diameter -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-c2-umber mb-1.5">Pilih Ukuran Diameter</label>
+            <div id="order-size-selector" class="grid grid-cols-3 gap-2">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-c2-umber mb-1">Nama Pemesan</label>
+              <input type="text" id="order-customer-name" required placeholder="Nama lengkap Anda" class="w-full px-3.5 py-2 rounded-xl border border-c2-beige text-xs text-c2-charcoal focus:outline-none focus:border-c2-burgundy" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-c2-umber mb-1">Jumlah (Pcs)</label>
+              <div class="flex items-center border border-c2-beige rounded-xl overflow-hidden">
+                <button type="button" onclick="adjustOrderQty(-1)" class="w-9 py-2 bg-[#f7f5f2] hover:bg-c2-beige/40 text-c2-charcoal font-bold text-xs cursor-pointer">-</button>
+                <input type="number" id="order-qty" value="1" min="1" max="100" readonly class="w-full text-center text-xs font-bold text-c2-charcoal focus:outline-none" />
+                <button type="button" onclick="adjustOrderQty(1)" class="w-9 py-2 bg-[#f7f5f2] hover:bg-c2-beige/40 text-c2-charcoal font-bold text-xs cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-c2-umber mb-1">Alamat Pengiriman Lengkap</label>
+            <textarea id="order-address" rows="2" required placeholder="Jalan, Kelurahan, Kecamatan, Kota/Kabupaten..." class="w-full px-3.5 py-2 rounded-xl border border-c2-beige text-xs text-c2-charcoal focus:outline-none focus:border-c2-burgundy resize-none"></textarea>
+          </div>
+
+          <!-- Pilihan Metode Pembayaran (COD / Transfer Bank) -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-c2-umber mb-1.5">Metode Pembayaran</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                id="order-pay-cod-btn"
+                onclick="selectOrderPaymentMethod('COD')"
+                class="p-2.5 rounded-xl border text-left transition-all cursor-pointer bg-c2-burgundy text-c2-light border-c2-burgundy shadow-xs"
+              >
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-hand-holding-dollar text-xs"></i>
+                  <span class="text-xs font-bold">COD (Bayar di Tempat)</span>
+                </div>
+                <span class="block text-[10px] opacity-85 mt-0.5">Tunai saat paket tiba</span>
+              </button>
+              <button
+                type="button"
+                id="order-pay-transfer-btn"
+                onclick="selectOrderPaymentMethod('TRANSFER')"
+                class="p-2.5 rounded-xl border text-left transition-all cursor-pointer bg-[#f7f5f2] text-c2-charcoal border-c2-beige hover:border-c2-burgundy"
+              >
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-building-columns text-xs"></i>
+                  <span class="text-xs font-bold">Transfer Bank</span>
+                </div>
+                <span class="block text-[10px] opacity-80 mt-0.5">BCA / BRI / Mandiri</span>
+              </button>
+            </div>
+
+            <!-- Panel Info Pembayaran Dinamis -->
+            <div id="order-payment-info" class="mt-2 p-3 rounded-xl bg-[#f7f5f2] border border-c2-beige/70 text-[11px] text-c2-charcoal leading-relaxed">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-c2-light flex items-center justify-between">
+            <span class="text-xs text-c2-umber">Subtotal Pesanan:</span>
+            <span id="order-modal-subtotal" class="font-display font-bold text-xl text-c2-burgundy">Rp 28.000</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="addOrderModalItemToCart()" class="w-full py-2.5 rounded-full border border-c2-burgundy text-c2-burgundy hover:bg-c2-burgundy/10 font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer">
+              + Simpan ke Keranjang
+            </button>
+            <button type="submit" class="w-full py-2.5 rounded-full bg-c2-burgundy hover:bg-c2-charcoal text-c2-light font-semibold text-xs uppercase tracking-wider shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>Order Now (WA)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER KERANJANG BELANJA (SHOPPING CART) ==================== -->
+  <div id="cart-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 hidden bg-c2-charcoal/70 backdrop-blur-xs transition-opacity"></div>
+  
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[#f7f5f2] text-c2-charcoal shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 bg-c2-burgundy text-c2-light flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-cart-shopping text-lg"></i>
+        <div>
+          <h3 class="crumb-display-title text-xl uppercase tracking-wider">Keranjang Belanja</h3>
+          <p class="text-[11px] text-c2-beige">C2lek • Situlek Checkout</p>
+        </div>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full bg-c2-light/15 hover:bg-c2-light hover:text-c2-burgundy text-c2-light flex items-center justify-center transition-colors cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Cart Items Container -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Items di-render melalui JavaScript -->
+    </div>
+
+    <!-- Cart Footer & Metode Pembayaran COD / Transfer -->
+    <div class="p-5 sm:p-6 bg-white border-t border-c2-beige/60 space-y-3.5 shrink-0">
+      <div class="flex items-center justify-between text-xs text-c2-umber">
+        <span>Kualitas Produk</span>
+        <span class="inline-flex items-center gap-1 font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+          <i class="fa-solid fa-leaf text-[10px]"></i>
+          <span>Ramah Lingkungan (100% Batu Alam)</span>
+        </span>
+      </div>
+
+      <!-- Pilihan Pembayaran di Keranjang -->
+      <div class="pt-1">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-c2-umber mb-1.5">Metode Pembayaran</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="cart-pay-cod-btn"
+            onclick="selectCartPaymentMethod('COD')"
+            class="py-2 px-3 rounded-xl border text-left transition-all cursor-pointer bg-c2-burgundy text-c2-light border-c2-burgundy shadow-xs"
+          >
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-hand-holding-dollar text-xs"></i>
+              <span class="text-xs font-bold">COD</span>
+            </div>
+            <span class="block text-[10px] opacity-85">Bayar di Tempat</span>
+          </button>
+          <button
+            type="button"
+            id="cart-pay-transfer-btn"
+            onclick="selectCartPaymentMethod('TRANSFER')"
+            class="py-2 px-3 rounded-xl border text-left transition-all cursor-pointer bg-[#f7f5f2] text-c2-charcoal border-c2-beige hover:border-c2-burgundy"
+          >
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-building-columns text-xs"></i>
+              <span class="text-xs font-bold">Transfer Bank</span>
+            </div>
+            <span class="block text-[10px] opacity-80">BCA / BRI / Mandiri</span>
+          </button>
+        </div>
+
+        <div id="cart-payment-info" class="mt-2 p-2.5 rounded-xl bg-[#f7f5f2] border border-c2-beige/70 text-[11px] text-c2-charcoal leading-relaxed">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-base font-bold text-c2-charcoal pt-2 border-t border-c2-light">
+        <span>Total Pembayaran</span>
+        <span id="cart-total-price" class="font-display text-xl text-c2-burgundy">Rp 0</span>
+      </div>
+
+      <button id="checkout-btn" onclick="handleCheckout()" disabled class="w-full py-3.5 rounded-full bg-c2-burgundy hover:bg-c2-charcoal disabled:bg-c2-slate/50 disabled:cursor-not-allowed text-c2-light font-semibold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer">
+        <i class="fa-brands fa-whatsapp text-base"></i>
+        <span>Pesan via WhatsApp Tujuan</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const ADMIN_WA_NUMBER = '6281234567890';
+
+    // Informasi Detail Metode Pembayaran COD & Transfer Bank
+    const paymentDetails = {
+      COD: {
+        label: 'COD (Bayar di Tempat)',
+        html: `
+          <div class="flex items-start gap-2">
+            <i class="fa-solid fa-truck-fast text-c2-burgundy mt-0.5 shrink-0"></i>
+            <div>
+              <strong class="text-c2-charcoal block">Bayar Tunai Langsung ke Kurir</strong>
+              <span class="text-c2-umber">Siapkan uang pas saat cobek batu C2lek tiba di alamat tujuan Anda.</span>
+            </div>
+          </div>
+        `
+      },
+      TRANSFER: {
+        label: 'Transfer Bank (BCA / BRI / Mandiri)',
+        html: `
+          <div class="space-y-1">
+            <strong class="text-c2-charcoal block"><i class="fa-solid fa-building-columns text-c2-burgundy mr-1"></i>Rekening Resmi Toko C2lek (a.n. C2lek Situlek):</strong>
+            <div class="grid grid-cols-1 gap-0.5 text-[10.5px] font-mono bg-white px-2.5 py-1.5 rounded-lg border border-c2-beige/60">
+              <span>• <strong>BCA:</strong> 1260-8891-42</span>
+              <span>• <strong>BRI:</strong> 0029-0104-5521-530</span>
+              <span>• <strong>Mandiri:</strong> 137-00-1948271-5</span>
+            </div>
+            <span class="text-[10px] text-c2-umber block">Kirim bukti transfer melalui chat WhatsApp admin setelah klik pesan.</span>
+          </div>
+        `
+      }
+    };
+
+    // Daftar Varian Ukuran & Harga Baku sesuai Ketentuan
+    const sizeVariants = [
+      { id: '14', label: '14 cm', price: 20000 },
+      { id: '24', label: '24 cm', price: 28000 },
+      { id: '30', label: '30 cm', price: 50000 }
+    ];
+
+    // 5 Produk Utama dengan 5 Gambar Baru yang Diunggah Pengguna
+    const products = [
+      {
+        id: 'cobek-hati',
+        badge: 'NEW',
+        pillLabel: 'COBEK HATI',
+        name: 'Cobek Bentuk Hati',
+        category: 'unik',
+        defaultSizeId: '14',
+        weight: '± 1.6 kg – 4.8 kg (sesuai diameter)',
+        material: 'Batu Andesit Merapi Asli (Non-Semen)',
+        ecoLabel: 'Ramah Lingkungan (100% Batu Andesit Alam Tanpa Pewarna & Kimia)',
+        bonus: 'Gratis Ulekan Batu Alam',
+        careTip: 'Rendam air garam 2 jam & oles minyak kelapa sebelum pemakaian perdana.',
+        description: 'Cobek bentuk hati artistik yang manis untuk sajian sambal dadak.',
+        rating: '4.9',
+        reviews: 94,
+        image: 'hati.jpeg'
+      },
+      {
+        id: 'cobek-bulat',
+        badge: 'TRENDING',
+        pillLabel: 'COBEK BULAT',
+        name: 'Cobek Bulat Klasik',
+        category: 'bulat',
+        defaultSizeId: '24',
+        weight: '± 1.5 kg – 5.2 kg (sesuai diameter)',
+        material: 'Batu Vulkanik Hitam Padat Berpori Halus',
+        ecoLabel: 'Ramah Lingkungan (100% Batu Andesit Alam Tanpa Pewarna & Kimia)',
+        bonus: 'Gratis Ulekan Batu Jempol',
+        careTip: 'Ulek parutan kelapa muda/beras mentah untuk membersihkan serbuk pahatan.',
+        description: 'Bentuk bundar simetris klasik untuk ulekan bumbu harian keluarga.',
+        rating: '4.8',
+        reviews: 128,
+        image: 'bulat.jpeg'
+      },
+      {
+        id: 'cobek-bunga',
+        badge: 'BEST SELLER',
+        pillLabel: 'COBEK BUNGA',
+        name: 'Cobek Ukir Bunga',
+        category: 'bunga',
+        defaultSizeId: '24',
+        weight: '± 1.7 kg – 5.4 kg (sesuai diameter)',
+        material: 'Batu Andesit Pilihan Pahat Tangan',
+        ecoLabel: 'Ramah Lingkungan (100% Batu Andesit Alam Tanpa Pewarna & Kimia)',
+        bonus: 'Gratis Ulekan Batu Alam',
+        careTip: 'Cuci dengan air mengalir & sikat sabut tanpa sabun kimia berlebih.',
+        description: 'Pahatan kelopak bunga artistik dari batu andesit asli.',
+        rating: '5.0',
+        reviews: 162,
+        image: 'bunga.jpeg'
+      },
+      {
+        id: 'cobek-lonjong',
+        badge: 'POPULAR',
+        pillLabel: 'COBEK LONJONG',
+        name: 'Cobek Oval Lonjong',
+        category: 'lonjong',
+        defaultSizeId: '24',
+        weight: '± 1.8 kg – 5.5 kg (sesuai diameter)',
+        material: 'Batu Kali Merapi Super Keras',
+        ecoLabel: 'Ramah Lingkungan (100% Batu Andesit Alam Tanpa Pewarna & Kimia)',
+        bonus: 'Gratis Ulekan Lengkung Batu',
+        careTip: 'Keringkan posisi miring setelah dicuci agar pori batu tetap higienis.',
+        description: 'Desain oval lonjong ergonomis untuk mengulek bumbu & penyetan.',
+        rating: '4.9',
+        reviews: 115,
+        image: 'lonjong.jpeg'
+      },
+      {
+        id: 'cobek-mangga',
+        badge: 'NEW',
+        pillLabel: 'COBEK MANGGA',
+        name: 'Cobek Ukir Mangga',
+        category: 'unik',
+        defaultSizeId: '30',
+        weight: '± 1.9 kg – 5.6 kg (sesuai diameter)',
+        material: 'Batu Andesit Halus Pahat Motif Daun',
+        ecoLabel: 'Ramah Lingkungan (100% Batu Andesit Alam Tanpa Pewarna & Kimia)',
+        bonus: 'Gratis Ulekan Batu Alam',
+        careTip: 'Ideal langsung disajikan di meja makan untuk sambal & penyetan.',
+        description: 'Ukiran bentuk buah mangga lengkap dengan motif daun estetik.',
+        rating: '4.9',
+        reviews: 87,
+        image: 'mangga.jpeg'
+      }
+    ];
+
+    // Menyimpan pilihan diameter aktif tiap produk di katalog
+    const selectedProductSizes = {};
+    products.forEach(p => {
+      selectedProductSizes[p.id] = p.defaultSizeId;
+    });
+
+    const carouselProducts = products;
+    let activeSlideIndex = 2; // 'Cobek Ukir Bunga' (BEST SELLER) di tengah
+    let flippedCardIds = new Set();
+    let triggerFocusFlipAnim = false;
+    let wishlistIds = new Set(['cobek-bunga']);
+    let cart = [];
+    let currentOrderProduct = null;
+    let currentOrderSizeId = '24';
+    let orderPaymentMethod = 'COD';
+    let cartPaymentMethod = 'COD';
+
+    function getSizeObj(sizeId) {
+      return sizeVariants.find(s => s.id === sizeId) || sizeVariants[1];
+    }
+
+    // Format Rupiah
+    function formatRupiah(number) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0
+      }).format(number);
+    }
+
+    // Ubah Pilihan Diameter pada Kartu Katalog
+    function selectCardSize(event, productId, sizeId) {
+      if (event) event.stopPropagation();
+      selectedProductSizes[productId] = sizeId;
+      triggerFocusFlipAnim = false;
+      renderCarousel();
+    }
+
+    // Toggle Balik Kartu 3D (Front <-> Back) untuk Semua 5 Produk
+    function toggleCardFlip(productId) {
+      if (!productId) return;
+      if (flippedCardIds.has(productId)) {
+        flippedCardIds.delete(productId);
+      } else {
+        flippedCardIds.add(productId);
+      }
+      const innerEl = document.getElementById(`flip-inner-${productId}`);
+      if (innerEl) {
+        innerEl.classList.toggle('is-flipped', flippedCardIds.has(productId));
+      }
+    }
+
+    // Navigasi Pergantian Fokus Kartu dengan Efek 3D Flip & Reset Kartu Tidak Aktif
+    function flipNavigateCatalog(direction) {
+      const total = carouselProducts.length;
+      activeSlideIndex = (activeSlideIndex + direction + total) % total;
+      flippedCardIds.clear();
+      triggerFocusFlipAnim = true;
+      renderCarousel();
+    }
+
+    function goToSlide(index) {
+      if (index === activeSlideIndex) return;
+      activeSlideIndex = index;
+      flippedCardIds.clear();
+      triggerFocusFlipAnim = true;
+      renderCarousel();
+    }
+
+    // Render 5 Kartu Bertingkat dengan 3D Flip Card Animation
+    function renderCarousel() {
+      const stage = document.getElementById('carousel-stage');
+      const dotsContainer = document.getElementById('carousel-dots');
+      const total = carouselProducts.length;
+
+      // Urutan 5 slot bertingkat: [-2 (Ujung Kiri), -1 (Sedang Kiri), 0 (Utama Tengah), +1 (Sedang Kanan), +2 (Ujung Kanan)]
+      const offsets = [-2, -1, 0, 1, 2];
+
+      stage.innerHTML = offsets.map(offset => {
+        const idx = (activeSlideIndex + offset + total) % total;
+        const product = carouselProducts[idx];
+        const isCenter = offset === 0;
+        const isNear = Math.abs(offset) === 1;
+        const isWished = wishlistIds.has(product.id);
+        const isFlipped = flippedCardIds.has(product.id);
+        const activeSizeId = selectedProductSizes[product.id] || product.defaultSizeId;
+        const activeSizeObj = getSizeObj(activeSizeId);
+
+        // Dimensi & Tinggi Bertingkat
+        let visibilityClass = '';
+        let sizeClass = '';
+        let frontElevationClass = '';
+
+        if (isCenter) {
+          visibilityClass = 'block';
+          sizeClass = 'w-[295px] sm:w-[325px] md:w-[345px] h-[515px] sm:h-[540px] z-20';
+          frontElevationClass = 'bg-white shadow-[0_24px_52px_-12px_rgba(39,54,63,0.24)] border-2 border-c2-beige/80 p-5 sm:p-6';
+        } else if (isNear) {
+          visibilityClass = 'hidden sm:block';
+          sizeClass = 'w-[215px] md:w-[235px] h-[425px] md:h-[445px] z-10 opacity-95 hover:opacity-100';
+          frontElevationClass = 'bg-white/95 shadow-md border border-c2-beige/50 p-4';
+        } else {
+          visibilityClass = 'hidden xl:block';
+          sizeClass = 'w-[190px] h-[380px] z-0 opacity-85 hover:opacity-95';
+          frontElevationClass = 'bg-white/90 shadow-sm border border-c2-beige/40 p-3.5';
+        }
+
+        const badgeBg = isCenter
+          ? 'bg-c2-beige/45 text-c2-umber'
+          : 'bg-c2-light/90 text-c2-charcoal';
+
+        const focusAnimClass = (isCenter && triggerFocusFlipAnim) ? 'animate-focus-flip' : '';
+
+        // Tombol Pemilih Diameter (14 cm / 24 cm / 30 cm) di Kartu Tengah
+        const sizeSelectorHtml = isCenter ? `
+          <div class="mt-2.5" data-no-flip="true">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-c2-slate block mb-1">Pilih Diameter:</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${sizeVariants.map(v => {
+                const isSelected = v.id === activeSizeId;
+                return `
+                  <button
+                    type="button"
+                    data-action="select-size"
+                    data-product-id="${product.id}"
+                    data-size-id="${v.id}"
+                    class="py-1 px-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${isSelected ? 'bg-c2-burgundy text-c2-light border-c2-burgundy shadow-xs' : 'bg-[#f7f5f2] text-c2-charcoal border-c2-beige/70 hover:border-c2-burgundy'}"
+                  >
+                    ${v.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="mt-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-md bg-[#f7f5f2] text-[10px] font-semibold text-c2-umber">
+              Diameter ${activeSizeObj.label}
+            </span>
+          </div>
+        `;
+
+        return `
+          <div 
+            data-card-slot="true"
+            data-product-id="${product.id}"
+            data-slide-index="${idx}"
+            data-is-center="${isCenter}"
+            class="flip-perspective flip-card-wrapper shrink-0 cursor-pointer ${visibilityClass} ${sizeClass}"
+          >
+            <div id="flip-inner-${product.id}" class="flip-card-inner ${isFlipped ? 'is-flipped' : ''} ${focusAnimClass}">
+              
+              <!-- ==================== SISI DEPAN KARTU (FRONT FACE) ==================== -->
+              <div class="flip-face flex flex-col justify-between ${frontElevationClass}">
+                <!-- Baris Atas: Badge Status Kiri & Tombol Detail Batu (Flip) + Love Kanan -->
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${badgeBg} shrink-0">
+                    ${product.badge}
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <button 
+                      type="button"
+                      data-action="flip-card"
+                      data-product-id="${product.id}"
+                      title="Balik kartu untuk melihat spesifikasi batu"
+                      class="px-2 py-1 rounded-full bg-c2-light/80 hover:bg-c2-burgundy text-c2-charcoal hover:text-c2-light text-[9px] sm:text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <span>Detail Batu</span>
+                      <i class="fa-solid fa-rotate text-[9px]"></i>
+                    </button>
+                    <button 
+                      type="button"
+                      data-action="wishlist"
+                      data-product-id="${product.id}"
+                      aria-label="Favoritkan ${product.name}"
+                      class="w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isWished ? 'text-c2-burgundy' : 'text-c2-charcoal/60 hover:text-c2-burgundy'}"
+                    >
+                      <i class="${isWished ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Area Foto Cobek Latar Belakang Putih Bersih -->
+                <div class="my-1.5 ${isCenter ? 'h-44 sm:h-48' : 'h-32 md:h-36'} bg-white rounded-2xl flex items-center justify-center p-2 overflow-hidden">
+                  <img 
+                    src="${product.image}" 
+                    alt="${product.name}" 
+                    onerror="this.src='https://placehold.co/400x400/ffffff/27363f?text=${encodeURIComponent(product.name)}'"
+                    class="h-full w-auto object-contain transition-transform duration-500 ${isCenter ? 'scale-105' : 'scale-95'}"
+                  />
+                </div>
+
+                <!-- Informasi Produk -->
+                <div class="text-left">
+                  <h3 class="font-display font-bold ${isCenter ? 'text-xl sm:text-2xl' : 'text-base'} text-c2-charcoal leading-snug truncate">
+                    ${product.name}
+                  </h3>
+                  <p class="mt-0.5 ${isCenter ? 'text-xs' : 'text-[11px]'} text-c2-umber line-clamp-2 leading-relaxed">
+                    ${product.description}
+                  </p>
+
+                  ${sizeSelectorHtml}
+
+                  <!-- Rating Bintang & Jumlah Ulasan -->
+                  <div class="mt-2 flex items-center justify-between text-[11px]">
+                    <div class="flex items-center gap-1.5">
+                      <i class="fa-solid fa-star text-amber-500"></i>
+                      <span class="font-bold text-c2-charcoal">${product.rating}</span>
+                      <span class="text-c2-slate">(${product.reviews})</span>
+                    </div>
+                    ${!isCenter ? `<span class="text-[10px] text-c2-slate font-medium">Klik Fokus</span>` : ''}
+                  </div>
+                </div>
+
+                <!-- Baris Bawah: Harga & Tombol 'Order Now' (Kartu Tengah) / Ikon Order (Kartu Samping) -->
+                <div class="mt-2.5 pt-2 border-t border-c2-light/70 flex items-center justify-between gap-2" data-no-flip="true">
+                  <div>
+                    ${isCenter ? `<span class="text-[10px] text-c2-slate block leading-none mb-0.5">Diameter ${activeSizeObj.label}</span>` : ''}
+                    <span class="font-sans font-bold ${isCenter ? 'text-lg sm:text-xl' : 'text-sm'} text-c2-charcoal">
+                      ${formatRupiah(activeSizeObj.price)}
+                    </span>
+                  </div>
+
+                  ${isCenter ? `
+                    <button 
+                      type="button"
+                      data-action="order-now"
+                      data-product-id="${product.id}"
+                      data-size-id="${activeSizeId}"
+                      class="px-4 sm:px-5 py-2.5 rounded-xl bg-c2-burgundy hover:bg-c2-umber text-c2-light font-semibold text-xs tracking-wide shadow-md flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <i class="fa-solid fa-bag-shopping text-xs"></i>
+                      <span>Order Now</span>
+                    </button>
+                  ` : `
+                    <button 
+                      type="button"
+                      data-action="order-now"
+                      data-product-id="${product.id}"
+                      data-size-id="${activeSizeId}"
+                      aria-label="Order Now ${product.name}"
+                      title="Order Now"
+                      class="w-8 h-8 rounded-xl bg-c2-beige/45 hover:bg-c2-burgundy text-c2-umber hover:text-c2-light flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <i class="fa-solid fa-bag-shopping text-xs"></i>
+                    </button>
+                  `}
+                </div>
+              </div>
+
+              <!-- ==================== SISI BELAKANG KARTU (BACK FACE - SPESIFIKASI BATU) ==================== -->
+              <div class="flip-face flip-face-back bg-c2-charcoal text-c2-light border-2 border-c2-burgundy/70 shadow-2xl p-4 sm:p-6 flex flex-col justify-between text-left overflow-y-auto">
+                <div>
+                  <!-- Header Sisi Belakang -->
+                  <div class="flex items-center justify-between pb-2 border-b border-c2-slate/25">
+                    <span class="px-2.5 py-0.5 rounded-full bg-c2-burgundy text-c2-light text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                      Spesifikasi Asli
+                    </span>
+                    <button 
+                      type="button"
+                      data-action="flip-card"
+                      data-product-id="${product.id}"
+                      class="px-2.5 py-1 rounded-full bg-c2-light/10 hover:bg-c2-light hover:text-c2-charcoal text-c2-beige text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <i class="fa-solid fa-rotate-left text-[9px]"></i>
+                      <span>Kembali</span>
+                    </button>
+                  </div>
+
+                  <!-- Label Ramah Lingkungan -->
+                  <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-950/80 border border-emerald-400/40 text-emerald-200 text-[10px] font-semibold leading-snug">
+                    <i class="fa-solid fa-leaf text-emerald-400 shrink-0"></i>
+                    <span>${product.ecoLabel}</span>
+                  </div>
+
+                  <!-- Nama Produk -->
+                  <h4 class="font-display font-bold text-sm sm:text-lg text-c2-light mt-2 leading-snug">
+                    ${product.name}
+                  </h4>
+
+                  <!-- Daftar Spesifikasi Cobek -->
+                  <ul class="mt-2 space-y-1.5 text-[10.5px] sm:text-[11px] text-c2-light/90">
+                    <li class="flex items-start gap-2">
+                      <i class="fa-solid fa-ruler-combined text-c2-beige mt-0.5 w-3.5 shrink-0"></i>
+                      <span><strong class="text-c2-beige">Diameter:</strong> 14 cm (Rp 20rb) • 24 cm (Rp 28rb) • 30 cm (Rp 50rb)</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i class="fa-solid fa-weight-hanging text-c2-beige mt-0.5 w-3.5 shrink-0"></i>
+                      <span><strong class="text-c2-beige">Berat:</strong> ${product.weight}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i class="fa-solid fa-gem text-c2-beige mt-0.5 w-3.5 shrink-0"></i>
+                      <span><strong class="text-c2-beige">Material:</strong> ${product.material}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i class="fa-solid fa-gift text-c2-beige mt-0.5 w-3.5 shrink-0"></i>
+                      <span><strong class="text-c2-beige">Bonus:</strong> ${product.bonus}</span>
+                    </li>
+                  </ul>
+
+                  <!-- Kotak Tips Perawatan Awal -->
+                  <div class="mt-2 p-2 rounded-xl bg-c2-light/10 border border-c2-slate/20 text-[9.5px] sm:text-[10px] text-c2-beige leading-relaxed">
+                    <strong class="text-c2-light block mb-0.5"><i class="fa-solid fa-sparkles mr-1"></i>Tips Perawatan Awal:</strong>
+                    ${product.careTip}
+                  </div>
+                </div>
+
+                <!-- Footer Sisi Belakang: Harga & Order Now -->
+                <div class="mt-2 pt-2 border-t border-c2-slate/25 flex items-center justify-between gap-2" data-no-flip="true">
+                  <div>
+                    <span class="text-[9.5px] text-c2-slate block">Diameter ${activeSizeObj.label}</span>
+                    <span class="font-sans font-bold text-sm sm:text-lg text-c2-light">${formatRupiah(activeSizeObj.price)}</span>
+                  </div>
+                  <button 
+                    type="button"
+                    data-action="order-now"
+                    data-product-id="${product.id}"
+                    data-size-id="${activeSizeId}"
+                    class="px-3.5 sm:px-4 py-2 rounded-xl bg-c2-burgundy hover:bg-c2-umber text-c2-light font-semibold text-xs tracking-wide shadow-md flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <i class="fa-solid fa-bag-shopping text-xs"></i>
+                    <span>Order Now</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Reset flag animasi fokus setelah render selesai
+      triggerFocusFlipAnim = false;
+
+      // Render Indikator Dots di Bawah Carousel
+      dotsContainer.innerHTML = carouselProducts.map((item, idx) => {
+        const active = idx === activeSlideIndex;
+        return `
+          <button 
+            type="button"
+            onclick="goToSlide(${idx})" 
+            aria-label="Pilih produk ${idx + 1}: ${item.name}"
+            class="h-2.5 rounded-full transition-all duration-300 cursor-pointer ${active ? 'w-6 bg-c2-burgundy' : 'w-2.5 bg-c2-beige hover:bg-c2-umber'}"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    // Event Delegation Bersih untuk Seluruh Interaksi Flip Card, Pilihan Diameter, Wishlist, & Order Now
+    function initCarouselEvents() {
+      const stage = document.getElementById('carousel-stage');
+      if (!stage) return;
+
+      let startX = 0;
+      let wasSwiped = false;
+
+      stage.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        wasSwiped = false;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        const endX = e.changedTouches[0].clientX;
+        const diff = startX - endX;
+        if (Math.abs(diff) > 45) {
+          wasSwiped = true;
+          flipNavigateCatalog(diff > 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      stage.addEventListener('click', (e) => {
+        if (wasSwiped) {
+          wasSwiped = false;
+          return;
+        }
+
+        // 1. Tangani tombol aksi spesifik (Detail Batu / Kembali, Pilih Diameter, Wishlist, Order Now)
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          e.stopPropagation();
+          const action = actionBtn.dataset.action;
+          const productId = actionBtn.dataset.productId;
+
+          if (action === 'flip-card') {
+            toggleCardFlip(productId);
+          } else if (action === 'select-size') {
+            selectCardSize(null, productId, actionBtn.dataset.sizeId);
+          } else if (action === 'wishlist') {
+            toggleWishlist(null, productId);
+          } else if (action === 'order-now') {
+            openOrderModal(productId, actionBtn.dataset.sizeId);
+          }
+          return;
+        }
+
+        // 2. Abaikan klik pada area pemilih ukuran atau footer harga agar tidak membalik kartu secara tidak sengaja
+        if (e.target.closest('[data-no-flip="true"]')) {
+          return;
+        }
+
+        // 3. Tangani klik pada kartu: kartu tengah langsung berbalik 3D, kartu samping bergeser ke tengah
+        const cardSlot = e.target.closest('[data-card-slot="true"]');
+        if (cardSlot) {
+          const isCenter = cardSlot.dataset.isCenter === 'true';
+          if (isCenter) {
+            toggleCardFlip(cardSlot.dataset.productId);
+          } else {
+            goToSlide(parseInt(cardSlot.dataset.slideIndex, 10));
+          }
+        }
+      });
+    }
+
+    // Modal Order Now (Pemesanan Langsung)
+    function openOrderModal(productId, sizeId = null) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      currentOrderProduct = product;
+      currentOrderSizeId = sizeId || selectedProductSizes[product.id] || product.defaultSizeId;
+      const sizeObj = getSizeObj(currentOrderSizeId);
+
+      document.getElementById('order-modal-img').src = product.image;
+      document.getElementById('order-modal-badge').textContent = product.badge;
+      document.getElementById('order-modal-title').textContent = product.name;
+      document.getElementById('order-modal-size').textContent = `Diameter ${sizeObj.label} • 100% Batu Andesit Alam`;
+      document.getElementById('order-modal-price').textContent = formatRupiah(sizeObj.price);
+      document.getElementById('order-qty').value = 1;
+      document.getElementById('order-modal-subtotal').textContent = formatRupiah(sizeObj.price);
+
+      renderOrderSizeSelector();
+      selectOrderPaymentMethod(orderPaymentMethod);
+
+      const modal = document.getElementById('order-now-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectOrderPaymentMethod(method) {
+      orderPaymentMethod = method;
+      const codBtn = document.getElementById('order-pay-cod-btn');
+      const transferBtn = document.getElementById('order-pay-transfer-btn');
+      const infoBox = document.getElementById('order-payment-info');
+
+      if (codBtn && transferBtn) {
+        if (method === 'COD') {
+          codBtn.className = 'p-2.5 rounded-xl border text-left transition-all cursor-pointer bg-c2-burgundy text-c2-light border-c2-burgundy shadow-xs';
+          transferBtn.className = 'p-2.5 rounded-xl border text-left transition-all cursor-pointer bg-[#f7f5f2] text-c2-charcoal border-c2-beige hover:border-c2-burgundy';
+        } else {
+          transferBtn.className = 'p-2.5 rounded-xl border text-left transition-all cursor-pointer bg-c2-burgundy text-c2-light border-c2-burgundy shadow-xs';
+          codBtn.className = 'p-2.5 rounded-xl border text-left transition-all cursor-pointer bg-[#f7f5f2] text-c2-charcoal border-c2-beige hover:border-c2-burgundy';
+        }
+      }
+
+      if (infoBox && paymentDetails[method]) {
+        infoBox.innerHTML = paymentDetails[method].html;
+      }
+    }
+
+    function selectCartPaymentMethod(method) {
+      cartPaymentMethod = method;
+      const codBtn = document.getElementById('cart-pay-cod-btn');
+      const transferBtn = document.getElementById('cart-pay-transfer-btn');
+      const infoBox = document.getElementById('cart-payment-info');
+
+      if (codBtn && transferBtn) {
+        if (method === 'COD') {
+          codBtn.className = 'py-2 px-3 rounded-xl border text-left transition-all cursor-pointer bg-c2-burgundy text-c2-light border-c2-burgundy shadow-xs';
+          transferBtn.className = 'py-2 px-3 rounded-xl border text-left transition-all cursor-pointer bg-[#f7f5f2] text-c2-charcoal border-c2-beige hover:border-c2-burgundy';
+        } else {
+          transferBtn.className = 'py-2 px-3 rounded-xl border text-left transition-all cursor-pointer bg-c2-burgundy text-c2-light border-c2-burgundy shadow-xs';
+          codBtn.className = 'py-2 px-3 rounded-xl border text-left transition-all cursor-pointer bg-[#f7f5f2] text-c2-charcoal border-c2-beige hover:border-c2-burgundy';
+        }
+      }
+
+      if (infoBox && paymentDetails[method]) {
+        infoBox.innerHTML = paymentDetails[method].html;
+      }
+    }
+
+    function renderOrderSizeSelector() {
+      const container = document.getElementById('order-size-selector');
+      if (!container) return;
+      container.innerHTML = sizeVariants.map(v => {
+        const active = v.id === currentOrderSizeId;
+        return `
+          <button
+            type="button"
+            onclick="selectOrderModalSize('${v.id}')"
+            class="p-2 rounded-xl border text-center transition-all cursor-pointer ${active ? 'bg-c2-burgundy text-c2-light border-c2-burgundy shadow-sm' : 'bg-[#f7f5f2] text-c2-charcoal border-c2-beige hover:border-c2-burgundy'}"
+          >
+            <span class="block text-xs font-bold">${v.label}</span>
+            <span class="block text-[10px] ${active ? 'text-c2-beige' : 'text-c2-umber'}">${formatRupiah(v.price)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectOrderModalSize(sizeId) {
+      if (!currentOrderProduct) return;
+      currentOrderSizeId = sizeId;
+      selectedProductSizes[currentOrderProduct.id] = sizeId;
+      const sizeObj = getSizeObj(sizeId);
+      const qty = parseInt(document.getElementById('order-qty').value, 10) || 1;
+
+      document.getElementById('order-modal-size').textContent = `Diameter ${sizeObj.label} • 100% Batu Andesit Alam`;
+      document.getElementById('order-modal-price').textContent = formatRupiah(sizeObj.price);
+      document.getElementById('order-modal-subtotal').textContent = formatRupiah(sizeObj.price * qty);
+
+      renderOrderSizeSelector();
+      renderCarousel();
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('order-now-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function adjustOrderQty(delta) {
+      if (!currentOrderProduct) return;
+      const qtyInput = document.getElementById('order-qty');
+      let val = parseInt(qtyInput.value, 10) + delta;
+      if (val < 1) val = 1;
+      qtyInput.value = val;
+      const sizeObj = getSizeObj(currentOrderSizeId);
+      document.getElementById('order-modal-subtotal').textContent = formatRupiah(sizeObj.price * val);
+    }
+
+    function addOrderModalItemToCart() {
+      if (!currentOrderProduct) return;
+      const qty = parseInt(document.getElementById('order-qty').value, 10) || 1;
+      const sizeObj = getSizeObj(currentOrderSizeId);
+      const cartItemKey = `${currentOrderProduct.id}-${sizeObj.id}`;
+
+      const existingItem = cart.find(item => item.cartKey === cartItemKey);
+      if (existingItem) {
+        existingItem.qty += qty;
+      } else {
+        cart.push({
+          cartKey: cartItemKey,
+          id: currentOrderProduct.id,
+          name: `${currentOrderProduct.name} (${sizeObj.label})`,
+          price: sizeObj.price,
+          image: currentOrderProduct.image,
+          qty
+        });
+      }
+      updateCartUI();
+      closeOrderModal();
+      showToast(`${qty}x "${currentOrderProduct.name} (${sizeObj.label})" masuk keranjang!`);
+    }
+
+    function submitDirectOrder(event) {
+      event.preventDefault();
+      if (!currentOrderProduct) return;
+
+      const customerName = document.getElementById('order-customer-name').value.trim();
+      const qty = parseInt(document.getElementById('order-qty').value, 10) || 1;
+      const address = document.getElementById('order-address').value.trim();
+      const sizeObj = getSizeObj(currentOrderSizeId);
+      const subtotal = sizeObj.price * qty;
+      const paymentLabel = paymentDetails[orderPaymentMethod]?.label || orderPaymentMethod;
+
+      const waMessage = `Halo Admin *C2LEK (Situlek)*, saya ingin melakukan *Order Now*:\n\n` +
+        `• Produk: *${currentOrderProduct.name}*\n` +
+        `• Ukuran Diameter: *${sizeObj.label}*\n` +
+        `• Jumlah: *${qty} pcs*\n` +
+        `• Metode Pembayaran: *${paymentLabel}*\n` +
+        `• Total Harga: *${formatRupiah(subtotal)}*\n\n` +
+        `Data Pemesan:\n` +
+        `• Nama: *${customerName}*\n` +
+        `• Alamat: ${address}\n\n` +
+        `Mohon konfirmasi pesanan dan estimasi ongkos kirim. Terima kasih!`;
+
+      window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(waMessage)}`, '_blank', 'noopener,noreferrer');
+      closeOrderModal();
+      showToast('Membuka WhatsApp Admin C2lek...');
+    }
+
+    // Render Produk di dalam Modal Explore All Products
+    function renderModalCatalog(filter = 'all') {
+      const container = document.getElementById('modal-catalog-grid');
+      const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+
+      container.innerHTML = filtered.map(product => {
+        const activeSizeId = selectedProductSizes[product.id] || product.defaultSizeId;
+
+        return `
+          <div class="bg-white rounded-3xl border border-c2-beige/50 overflow-hidden shadow-xs flex flex-col justify-between p-5 text-center">
+            <div>
+              <div class="flex justify-between items-center mb-2 gap-1">
+                <span class="px-3 py-0.5 rounded-full bg-c2-beige/40 text-c2-umber text-[10px] font-bold uppercase tracking-wider">${product.badge}</span>
+                <span class="text-[11px] font-semibold text-c2-charcoal"><i class="fa-solid fa-star text-amber-500 mr-1"></i>${product.rating}</span>
+              </div>
+              <div class="bg-white h-40 flex items-center justify-center p-2">
+                <img 
+                  src="${product.image}" 
+                  alt="${product.name}" 
+                  onerror="this.src='https://placehold.co/400x400/ffffff/27363f?text=${encodeURIComponent(product.name)}'"
+                  class="h-full w-auto object-contain"
+                />
+              </div>
+              <div class="mt-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold mb-1.5">
+                  <i class="fa-solid fa-leaf text-[9px] text-emerald-600"></i>
+                  <span>Ramah Lingkungan • Batu Andesit Alam</span>
+                </span>
+                <h4 class="font-display font-bold text-base text-c2-charcoal">${product.name}</h4>
+                <p class="text-[11px] text-c2-slate font-medium mt-0.5">Diameter: 14 cm (Rp 20rb) • 24 cm (Rp 28rb) • 30 cm (Rp 50rb)</p>
+                <p class="text-xs text-c2-umber mt-1.5 line-clamp-2">${product.description}</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-c2-light flex items-center justify-between gap-2">
+              <div class="text-left">
+                <span class="text-[10px] text-c2-slate block">Mulai dari</span>
+                <span class="font-sans font-bold text-sm text-c2-charcoal">${formatRupiah(20000)}</span>
+              </div>
+              <button onclick="closeFullCatalogModal(); openOrderModal('${product.id}', '${activeSizeId}')" class="px-4 py-2 rounded-xl bg-c2-burgundy hover:bg-c2-umber text-c2-light text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+                <i class="fa-solid fa-bag-shopping text-[11px]"></i>
+                <span>Order Now</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filter Modal Explore Product
+    function filterModalCatalog(category) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === category) {
+          btn.className = 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-c2-burgundy text-c2-light transition-colors cursor-pointer';
+        } else {
+          btn.className = 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold border border-c2-burgundy/40 text-c2-burgundy hover:bg-c2-burgundy/10 transition-colors cursor-pointer';
+        }
+      });
+      renderModalCatalog(category);
+    }
+
+    function toggleWishlist(event, productId) {
+      if (event) event.stopPropagation();
+      if (wishlistIds.has(productId)) {
+        wishlistIds.delete(productId);
+        showToast('Dihapus dari daftar favorit');
+      } else {
+        wishlistIds.add(productId);
+        showToast('Ditambahkan ke daftar favorit!');
+      }
+      renderCarousel();
+    }
+
+    function openFullCatalogModal() {
+      renderModalCatalog('all');
+      const modal = document.getElementById('full-catalog-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFullCatalogModal() {
+      const modal = document.getElementById('full-catalog-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Fungsi Keranjang Belanja
+    function changeQty(cartKey, delta) {
+      const itemIndex = cart.findIndex(item => item.cartKey === cartKey);
+      if (itemIndex === -1) return;
+
+      cart[itemIndex].qty += delta;
+      if (cart[itemIndex].qty <= 0) {
+        cart.splice(itemIndex, 1);
+      }
+      updateCartUI();
+    }
+
+    function removeFromCart(cartKey) {
+      cart = cart.filter(item => item.cartKey !== cartKey);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cart-badge');
+      const container = document.getElementById('cart-items-container');
+      const totalEl = document.getElementById('cart-total-price');
+      const checkoutBtn = document.getElementById('checkout-btn');
+
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      badge.textContent = totalQty;
+      totalEl.textContent = formatRupiah(totalPrice);
+      checkoutBtn.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <div class="w-16 h-16 rounded-full bg-c2-burgundy/10 text-c2-burgundy flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+            <h4 class="font-bold text-base text-c2-charcoal">Keranjang Masih Kosong</h4>
+            <p class="text-xs text-c2-umber mt-1 max-w-xs">
+              Pilih cobek batu favorit Anda dari katalog untuk mulai memesan.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-c2-beige/50 shadow-xs">
+          <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-contain rounded-xl bg-white p-1 border border-c2-light shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h5 class="font-bold text-sm text-c2-charcoal truncate">${item.name}</h5>
+            <p class="text-xs font-semibold text-c2-burgundy mt-0.5">${formatRupiah(item.price)}</p>
+            
+            <div class="flex items-center gap-2 mt-2">
+              <button onclick="changeQty('${item.cartKey}', -1)" class="w-6 h-6 rounded-full bg-c2-light hover:bg-c2-burgundy hover:text-c2-light text-c2-charcoal text-xs font-bold flex items-center justify-center transition-colors cursor-pointer">-</button>
+              <span class="text-xs font-bold w-6 text-center">${item.qty}</span>
+              <button onclick="changeQty('${item.cartKey}', 1)" class="w-6 h-6 rounded-full bg-c2-light hover:bg-c2-burgundy hover:text-c2-light text-c2-charcoal text-xs font-bold flex items-center justify-center transition-colors cursor-pointer">+</button>
+            </div>
+          </div>
+          <button onclick="removeFromCart('${item.cartKey}')" aria-label="Hapus item" class="p-2 text-c2-umber hover:text-c2-burgundy transition-colors cursor-pointer">
+            <i class="fa-solid fa-trash-can text-sm"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-overlay');
+
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    // Checkout ke Nomor Tujuan WhatsApp
+    function handleCheckout() {
+      if (cart.length === 0) return;
+
+      const paymentLabel = paymentDetails[cartPaymentMethod]?.label || cartPaymentMethod;
+      let message = "Halo Admin *C2LEK (Situlek)*, saya ingin memesan cobek batu berikut:\n\n";
+      cart.forEach((item, index) => {
+        message += `${index + 1}. *${item.name}* (${item.qty}x) — ${formatRupiah(item.price * item.qty)}\n`;
+      });
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      message += `\n• Metode Pembayaran: *${paymentLabel}*`;
+      message += `\n• *Total Pembayaran: ${formatRupiah(total)}*\n\nMohon konfirmasi pesanan dan informasi ongkos kirim. Terima kasih!`;
+
+      const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // Form Kontak Langsung
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const phone = document.getElementById('contact-phone').value.trim();
+      const msg = document.getElementById('contact-message').value.trim();
+
+      const waText = `Halo Admin *C2LEK (Situlek)*,\nNama: *${name}*\nNo. HP: ${phone}\nPesan: ${msg}`;
+      window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
+      event.target.reset();
+      showToast('Mengarahkan pesan ke WhatsApp Admin C2lek...');
+    }
+
+    // Toggle Mobile Menu
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const icon = document.getElementById('mobile-menu-icon');
+      menu.classList.toggle('hidden');
+      if (menu.classList.contains('hidden')) {
+        icon.classList.replace('fa-xmark', 'fa-bars');
+      } else {
+        icon.classList.replace('fa-bars', 'fa-xmark');
+      }
+    }
+
+    // Toast Notification
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-5 py-3 rounded-full bg-c2-charcoal text-c2-light text-xs font-medium shadow-xl border border-c2-slate/30 flex items-center gap-2.5 animate-pop';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-c2-beige"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // Inisialisasi Halaman
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCarousel();
+      initCarouselEvents();
+      selectOrderPaymentMethod('COD');
+      selectCartPaymentMethod('COD');
+      updateCartUI();
+    });
+  </script>
+</body>
+</html>
